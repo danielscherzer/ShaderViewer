@@ -55,6 +55,10 @@ jobs:
     - name: Build release
       run: dotnet build ${{env.BUILD_ARGS}} --configuration Release
 
+    - name: Arbeitsverzeichnis anzeigen
+      run: |
+        Get-ChildItem -Path . -Recurse
+
     - name: Extract assembly version
       id: assemblyVersion
       run: |
@@ -65,10 +69,6 @@ jobs:
         $releaseName = [System.IO.Path]::GetFileNameWithoutExtension($assemblyPath) + "_$assemblyVersion.zip"
         echo "releaseName=$releaseName"
         echo "releaseName=$releaseName" >> $env:GITHUB_ENV
-
-    - name: Arbeitsverzeichnis anzeigen
-      run: |
-        Get-ChildItem -Path . -Recurse
 
     - name: Ordner zippen (mit PowerShell)
       run: |
