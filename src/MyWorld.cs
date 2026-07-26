@@ -3,6 +3,7 @@ using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using ShaderViewer.Component;
+using ShaderViewer.Component.Uniform;
 using ShaderViewer.System;
 using System;
 using System.IO;
@@ -35,8 +36,12 @@ internal class MyWorld
 		AddCommand(Keys.Space,
 			() => world.Get<TimeScale>() != 0f ? "Pause" : "Play",
 			() => world.Set(new TimeScale(world.Get<TimeScale>() != 0f ? 0f : 1f)), "Uniforms");
-		AddCommand(Keys.LeftAlt, () => "Show Menu", () => world.Set(new ShowMenu(!world.Get<ShowMenu>())));
-		AddCommand(Keys.Escape, () => "Exit", () => window.Close(), "File");
+		AddCommand(Keys.Home, () => "Reset time", () => {
+			var time = world.GetEntities().With<Time>().AsEnumerable().First();
+			time.Set(new UniformValue(0f));
+			}, "Uniforms");
+		AddCommand(Keys.LeftAlt, () => "Show menu", () => world.Set(new ShowMenu(!world.Get<ShowMenu>())));
+		AddCommand(Keys.Escape, () => "Exit", window.Close, "File");
 		AddCommand(Keys.F11, () => "Fullscreen", () =>
 		{
 			window.WindowState = window.WindowState == WindowState.Fullscreen ? WindowState.Normal : WindowState.Fullscreen;

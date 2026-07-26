@@ -7,18 +7,13 @@ using System.Reactive.Disposables;
 
 namespace ShaderViewer.System.Uniform;
 
-internal sealed partial class TimeUniformSystem : AEntitySetSystem<float>
+internal sealed partial class TimeUniformSystem(World world) : AEntitySetSystem<float>(world, CreateEntityContainer, true)
 {
-	private readonly CompositeDisposable subscriptions;
-
-	public TimeUniformSystem(World world) : base(world, CreateEntityContainer, true)
-	{
-		subscriptions = new CompositeDisposable(
+	private readonly CompositeDisposable subscriptions = new CompositeDisposable(
 			world.SubscribeUniform("iTime", entity => entity.Set<Time>(default)),
 			world.SubscribeUniform("u_time", entity => entity.Set<Time>(default)),
 			world.SubscribeUniform("iGlobalTime", entity => entity.Set<Time>(default))
 		);
-	}
 
 	public override void Dispose()
 	{

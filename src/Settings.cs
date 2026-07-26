@@ -35,16 +35,5 @@ internal static class Settings
 			window.WindowState = OpenTK.Windowing.Common.WindowState.Normal; // do not save window size in fullscreen or maximized
 			settings.Store();
 		};
-
-		//var defaultFileName = Path.ChangeExtension(Assembly.GetCallingAssembly().Location, ".world");
-		//ISerializer serializer = new TextSerializer(); // or BinarySerializer
-		//using Stream stream = File.OpenRead(defaultFileName);
-		//world = serializer.Deserialize(stream);
-
-		//window.Closing += _ =>
-		//{
-		//	using Stream stream = File.Create(defaultFileName);
-		//	serializer.Serialize(stream, world);
-		//};
 	}
 }
