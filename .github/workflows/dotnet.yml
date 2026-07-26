@@ -1,0 +1,106 @@
+# This workflow will build a .NET project
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-tests-net
+
+name: .NET
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: build-windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      VERSION_PREFIX: 0.1.3
+
+    steps:
+    - name: Version variable
+      run: |
+        $VERSION="${{env.VERSION_PREFIX}}.${{github.run_number}}"
+        echo "VERSION=$VERSION" >> $env:GITHUB_ENV
+
+    - name: Build args variable
+      run: |
+        $VERSION="${{env.VERSION}}"
+        $BUILD_ARGS="--no-restore /p:Version=$VERSION /p:AssemblyVersion=$VERSION /p:FileVersion=$VERSION"
+        echo "BUILD_ARGS=$BUILD_ARGS" >> $env:GITHUB_ENV
+
+    - name: Checkout-Repository
+      uses: actions/checkout@v6
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Restore dependencies
+      run: dotnet restore
+
+    - name: Build debug
+      run: dotnet build ${{env.BUILD_ARGS}} --configuration Debug
+
+    - name: Test
+      run: dotnet test --no-build
+
+    - name: Build release
+      run: dotnet build ${{env.BUILD_ARGS}} --configuration Release
+
+    - name: Extract assembly version
+      id: assemblyVersion
+      run: |
+        $assemblyPath = (Get-ChildItem -Path "$env:GITHUB_WORKSPACE/bin/Release/*.dll" -File | Select-Object -First 1).FullName
+        $assemblyVersion = [System.Reflection.Assembly]::LoadFrom($assemblyPath).GetName().Version.ToString()
+        echo "assemblyVersion=$assemblyVersion"
+        echo "assemblyVersion=$assemblyVersion" >> $env:GITHUB_ENV
+        $releaseName = [System.IO.Path]::GetFileNameWithoutExtension($assemblyPath) + "_$assemblyVersion.zip"
+        echo "releaseName=$releaseName"
+        echo "releaseName=$releaseName" >> $env:GITHUB_ENV
+
+    - name: Ordner zippen (mit PowerShell)
+      run: |
+        $path = (Get-ChildItem -Path "$env:GITHUB_WORKSPACE/bin/Release/" | Select-Object -First 1).FullName
+        if (Test-Path $path) {
+          Compress-Archive -Path $path/* -DestinationPath "./${{env.releaseName}}" -Force
+          if (-not (Test-Path "./${{env.releaseName}}")) {
+            Write-Error "Die ZIP-Datei wurde nicht erstellt!"
+            exit 1
+          }
+        } else {
+          Write-Error "Der Ordner $path existiert nicht!"
+          exit 1
+        }
+
+    # - name: Arbeitsverzeichnis anzeigen
+    #   run: |
+    #     Get-ChildItem -Path . -Recurse
+
+    - name: Release erstellen
+      id: create_release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+      with:
+        tag_name: release-${{env.assemblyVersion}}
+        release_name: Release ${{env.assemblyVersion}}
+        draft: false
+        prerelease: false
+
+    - name: Release-Artefakte hochladen
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{steps.create_release.outputs.upload_url}}
+        asset_path: ./${{env.releaseName}}
+        asset_name: ${{env.releaseName}}
+        asset_content_type: application/zip
