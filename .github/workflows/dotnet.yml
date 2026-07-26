@@ -80,9 +80,9 @@ jobs:
           exit 1
         }
 
-    # - name: Arbeitsverzeichnis anzeigen
-    #   run: |
-    #     Get-ChildItem -Path . -Recurse
+    - name: Arbeitsverzeichnis anzeigen
+      run: |
+        Get-ChildItem -Path . -Recurse
 
     - name: Release erstellen
       id: create_release
