@@ -66,6 +66,10 @@ jobs:
         echo "releaseName=$releaseName"
         echo "releaseName=$releaseName" >> $env:GITHUB_ENV
 
+    - name: Arbeitsverzeichnis anzeigen
+      run: |
+        Get-ChildItem -Path . -Recurse
+
     - name: Ordner zippen (mit PowerShell)
       run: |
         $path = (Get-ChildItem -Path "$env:GITHUB_WORKSPACE/bin/Release/" | Select-Object -First 1).FullName
@@ -79,10 +83,6 @@ jobs:
           Write-Error "Der Ordner $path existiert nicht!"
           exit 1
         }
-
-    - name: Arbeitsverzeichnis anzeigen
-      run: |
-        Get-ChildItem -Path . -Recurse
 
     - name: Release erstellen
       id: create_release
