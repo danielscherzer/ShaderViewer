@@ -62,7 +62,7 @@ jobs:
     - name: Extract assembly version
       id: assemblyVersion
       run: |
-        $assemblyPath = (Get-ChildItem -Path "$env:GITHUB_WORKSPACE/bin/Release/*.dll" -File | Select-Object -First 1).FullName
+        $assemblyPath = (Get-ChildItem -Path "$env:GITHUB_WORKSPACE/**/bin/Release/*.dll" -File | Select-Object -First 1).FullName
         $assemblyVersion = [System.Reflection.Assembly]::LoadFrom($assemblyPath).GetName().Version.ToString()
         echo "assemblyVersion=$assemblyVersion"
         echo "assemblyVersion=$assemblyVersion" >> $env:GITHUB_ENV
@@ -72,7 +72,7 @@ jobs:
 
     - name: Ordner zippen (mit PowerShell)
       run: |
-        $path = (Get-ChildItem -Path "$env:GITHUB_WORKSPACE/bin/Release/" | Select-Object -First 1).FullName
+        $path = (Get-ChildItem -Path "$env:GITHUB_WORKSPACE/**/bin/Release/" | Select-Object -First 1).FullName
         if (Test-Path $path) {
           Compress-Archive -Path $path/* -DestinationPath "./${{env.releaseName}}" -Force
           if (-not (Test-Path "./${{env.releaseName}}")) {
