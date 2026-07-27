@@ -62,7 +62,7 @@ jobs:
     - name: Release  name variable
       run: |
         $assemblyPath = (Get-ChildItem -Path "$env:GITHUB_WORKSPACE/**/bin/Release/*.exe" -File | Select-Object -First 1).FullName
-        $releaseName = [System.IO.Path]::GetFileNameWithoutExtension($assemblyPath) + "_${{env.VERSION}}.zip"
+        $releaseName = [System.IO.Path]::GetFileNameWithoutExtension($assemblyPath) + ".zip"
         echo "releaseName=$releaseName"
         echo "releaseName=$releaseName" >> $env:GITHUB_ENV
 
