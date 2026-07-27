@@ -62,7 +62,7 @@ jobs:
     - name: Extract assembly version
       id: assemblyVersion
       run: |
-        $assemblyPath = (Get-ChildItem -Path "$env:GITHUB_WORKSPACE/**/bin/Release/*.dll" -File | Select-Object -First 1).FullName
+        $assemblyPath = (Get-ChildItem -Path "$env:GITHUB_WORKSPACE/**/bin/Release/*.exe" -File | Select-Object -First 1).FullName
         $assemblyVersion = [System.Reflection.Assembly]::LoadFrom($assemblyPath).GetName().Version.ToString()
         echo "assemblyVersion=$assemblyVersion"
         echo "assemblyVersion=$assemblyVersion" >> $env:GITHUB_ENV
@@ -90,8 +90,8 @@ jobs:
       env:
         GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
       with:
-        tag_name: release-${{env.assemblyVersion}}
-        release_name: Release ${{env.assemblyVersion}}
+        tag_name: release-${{env.VERSION}}
+        release_name: Release ${{env.VERSION}}
         draft: false
         prerelease: false
 

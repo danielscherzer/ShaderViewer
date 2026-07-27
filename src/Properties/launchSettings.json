@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "ShaderViewer": {
+      "commandName": "Project",
+      "commandLineArgs": "\"D:\\Daten\\downloads\\TextFile1.frag\""
+    }
+  }
+}
