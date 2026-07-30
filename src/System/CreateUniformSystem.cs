@@ -2,6 +2,7 @@
 using OpenTK.Mathematics;
 using ShaderViewer.Component.Uniform;
 using System;
+using System.Collections.Generic;
 
 namespace ShaderViewer.System;
 
@@ -24,8 +25,10 @@ internal static class CreateUniformSystem
 
 	internal static void ParseShaderSource(World world, string shaderSource)
 	{
-		foreach (var entity in world.GetEntities().With<UniformName>().AsSet().GetEntities())
+		Dictionary<string, UniformValue> oldValues = [];
+		foreach (var entity in world.GetEntities().With<UniformName>().AsEnumerable())
 		{
+			oldValues[entity.Get<UniformName>().Name] = entity.Get<UniformValue>();
 			entity.Dispose();
 		}
 		var uniformDeclaration = GLSLhelper.Extract.Uniforms(GLSLhelper.Transformation.RemoveComments(shaderSource));
@@ -33,12 +36,19 @@ internal static class CreateUniformSystem
 		{
 			var type = GetType(typeName);
 			if (type is null) continue;
-			var instance = Activator.CreateInstance(type);
-			if (instance != null)
+			var uniform = world.CreateEntity();
+			uniform.Set(new UniformName(name));
+			if (oldValues.TryGetValue(name, out var value))
 			{
-				var uniform = world.CreateEntity();
-				uniform.Set(new UniformValue(instance));
-				uniform.Set(new UniformName(name));
+				uniform.Set(value);
+			}
+			else
+			{
+				var instance = Activator.CreateInstance(type);
+				if (instance != null)
+				{
+					uniform.Set(new UniformValue(instance));
+				}
 			}
 		}
 	}
