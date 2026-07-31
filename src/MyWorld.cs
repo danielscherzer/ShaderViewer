@@ -36,10 +36,12 @@ internal class MyWorld
 		AddCommand(Keys.Space,
 			() => world.Get<TimeScale>() != 0f ? "Pause" : "Play",
 			() => world.Set(new TimeScale(world.Get<TimeScale>() != 0f ? 0f : 1f)), "Uniforms");
-		AddCommand(Keys.Home, () => "Reset time", () => {
-			var time = world.GetEntities().With<Time>().AsEnumerable().First();
-			time.Set(new UniformValue(0f));
-			}, "Uniforms");
+		Entity GetTime() => world.GetEntities().With<Time>().AsEnumerable().First();
+		void Set(float value) => GetTime().Set(new UniformValue(value));
+		float Get() => GetTime().Get<UniformValue>().Get<float>();
+		AddCommand(Keys.Home, () => "Reset time", () => Set(0f), "Uniforms");
+		AddCommand(Keys.Left, () => "Time -1 Sec", () => Set(Get() - 1f), "Uniforms");
+		AddCommand(Keys.Right, () => "Time +1 Sec", () => Set(Get() + 1f), "Uniforms");
 		AddCommand(Keys.LeftAlt, () => "Show menu", () => world.Set(new ShowMenu(!world.Get<ShowMenu>())));
 		AddCommand(Keys.Escape, () => "Exit", window.Close, "File");
 		AddCommand(Keys.F11, () => "Fullscreen", () =>
