@@ -58,7 +58,7 @@ internal sealed partial class UniformGuiSystem : ISystem<float>
 
 				if (readOnly) ImGui.EndDisabled();
 			}
-			if (!cameraPos.GetEntities().IsEmpty && !cameraPos.GetEntities().IsEmpty)
+			if (0 != cameraPos.Count && 0 != cameraPos.Count)
 			{
 				ImGui.Separator();
 				if (ImGui.MenuItem("Reset Camera"))

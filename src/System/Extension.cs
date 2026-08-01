@@ -1,5 +1,7 @@
 ﻿using DefaultEcs;
+using ShaderViewer.Component.Uniform;
 using System;
+using System.Linq;
 using System.Reactive.Disposables;
 
 namespace ShaderViewer.System;
@@ -21,4 +23,8 @@ internal static class Extension
 			world.SubscribeWorldComponentChanged((World world, in T _, in T component) => action(world, component))
 		);
 	}
+
+	public static Entity GetFirst<T>(this World world) => world.GetEntities().With<T>().AsEnumerable().First();
+	//void Set(float value) => GetTime().Set(new UniformValue(value));
+	//float Get() => GetTime().Get<UniformValue>().Get<float>();
 }

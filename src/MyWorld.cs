@@ -23,31 +23,33 @@ internal class MyWorld
 		world.Set(new ShowMenu());
 		world.Set(new WindowResolution());
 
-		void AddCommand(Keys keys, Func<string> text, Action action, string menu = "")
+		void AddCommand(Keys keys, Func<string> text, Action action, string menu)
 		{
 			//TODO: Should we use a class for a command (some need construct and dispose functionality)
 			var entity = world.CreateEntity();
 			entity.Set(keys);
 			entity.Set(text);
 			entity.Set(action);
-			entity.Set(string.IsNullOrWhiteSpace(menu) ? "Window" : menu);
+			entity.Set(menu);
 		}
 
-		AddCommand(Keys.Space,
-			() => world.Get<TimeScale>() != 0f ? "Pause" : "Play",
-			() => world.Set(new TimeScale(world.Get<TimeScale>() != 0f ? 0f : 1f)), "Uniforms");
-		Entity GetTime() => world.GetEntities().With<Time>().AsEnumerable().First();
-		void Set(float value) => GetTime().Set(new UniformValue(value));
-		float Get() => GetTime().Get<UniformValue>().Get<float>();
-		AddCommand(Keys.Home, () => "Reset time", () => Set(0f), "Uniforms");
-		AddCommand(Keys.Left, () => "Time -1 Sec", () => Set(Get() - 1f), "Uniforms");
-		AddCommand(Keys.Right, () => "Time +1 Sec", () => Set(Get() + 1f), "Uniforms");
-		AddCommand(Keys.LeftAlt, () => "Show menu", () => world.Set(new ShowMenu(!world.Get<ShowMenu>())));
 		AddCommand(Keys.Escape, () => "Exit", window.Close, "File");
+
+		AddCommand(Keys.LeftAlt, () => "Show menu", () => world.Set(new ShowMenu(!world.Get<ShowMenu>())), "Window");
 		AddCommand(Keys.F11, () => "Fullscreen", () =>
 		{
 			window.WindowState = window.WindowState == WindowState.Fullscreen ? WindowState.Normal : WindowState.Fullscreen;
-		});
+		}, "Window");
+
+		// Time stuff
+		AddCommand(Keys.Space,
+			() => world.Get<TimeScale>() != 0f ? "Pause" : "Play",
+			() => world.Set(new TimeScale(world.Get<TimeScale>() != 0f ? 0f : 1f)), "Uniforms");
+		void Set(float value) => world.GetFirst<Time>().Set(new UniformValue(value));
+		float Get() => world.GetFirst<Time>().Get<UniformValue>().Get<float>();
+		AddCommand(Keys.Home, () => "Reset time", () => Set(0f), "Uniforms");
+		AddCommand(Keys.Left, () => "Time -1 Sec", () => Set(Get() - 1f), "Uniforms");
+		AddCommand(Keys.Right, () => "Time +1 Sec", () => Set(Get() + 1f), "Uniforms");
 
 		//TODO: world.SubscribeWorldComponentAddedOrChanged((World world, in TimeScale timeScale) => window.IsEventDriven = timeScale == 0f);
 
