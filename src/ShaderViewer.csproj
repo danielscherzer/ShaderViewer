@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net9.0</TargetFramework>
     <RootNamespace>ShaderViewer</RootNamespace>
     <ApplicationIcon>CornellBox.ico</ApplicationIcon>
     <Nullable>enable</Nullable>
@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoUpdateViaGitHubRelease" Version="0.1.64" />
+    <PackageReference Include="AutoUpdateViaGitHubRelease" Version="0.1.68" />
     <PackageReference Include="DefaultEcs" Version="0.18.0-beta01" />
     <PackageReference Include="DefaultEcs.Analyzer" Version="0.17.0">
       <PrivateAssets>all</PrivateAssets>
@@ -25,7 +25,7 @@
     <PackageReference Include="GLSLhelper" Version="0.3.67" />
     <PackageReference Include="System.Reactive" Version="7.0.0" />
     <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
-    <PackageReference Include="Zenseless.OpenTK.GUI" Version="0.1.49" />
+    <PackageReference Include="Zenseless.OpenTK.GUI" Version="0.1.50" />
     <PackageReference Include="Zenseless.PersistentSettings" Version="0.1.11" />
   </ItemGroup>
 

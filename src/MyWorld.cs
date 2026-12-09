@@ -23,14 +23,14 @@ internal class MyWorld
 		world.Set(new ShowMenu());
 		world.Set(new WindowResolution());
 
-		void AddCommand(Keys keys, Func<string> text, Action action, string menu)
+		void AddCommand(Keys keys, Func<string> text, Action action, string name)
 		{
 			//TODO: Should we use a class for a command (some need construct and dispose functionality)
 			var entity = world.CreateEntity();
 			entity.Set(keys);
 			entity.Set(text);
 			entity.Set(action);
-			entity.Set(menu);
+			entity.Set(name);
 		}
 
 		AddCommand(Keys.Escape, () => "Exit", window.Close, "File");
